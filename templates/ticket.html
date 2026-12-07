@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}E-Ticket {{ booking.code }} — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="section container-wide">
+    <div class="ticket-page-heading">
+        <span class="eyebrow">TRANSAKSI LUNAS · E-TICKET RESMI</span>
+        <h1>Tiket Digital Kamu Siap!</h1>
+        <p class="muted">Pindai QR Code di pintu masuk studio 15 menit sebelum film dimulai.</p>
+    </div>
+
+    <div class="digital-ticket">
+        <div class="ticket-main">
+            <div class="ticket-brand">
+                <span>BIOSKOP BOYOLALI</span>
+                <span class="ticket-tag">ADMIT {{ booking.seats|length }}</span>
+            </div>
+            <h2>{{ show.movie.title }}</h2>
+            <p class="ticket-sub">{{ show.movie.genre }} · {{ show.movie.rating }} · {{ show.movie.duration }} Menit</p>
+
+            <div class="ticket-info-grid">
+                <div><small>KODE BOOKING</small><strong class="mono-code">{{ booking.code }}</strong></div>
+                <div><small>PENONTON</small><strong>{{ booking.customer }}</strong></div>
+                <div><small>TANGGAL</small><strong>{{ format_tanggal_id(show.starts_at, short=True) }}</strong></div>
+                <div><small>JAM TAYANG</small><strong>{{ show.starts_at.strftime('%H:%M') }} WIB</strong></div>
+                <div><small>STUDIO</small><strong>{{ show.studio }}</strong></div>
+                <div><small>KURSI</small><strong class="seat-highlight">{{ booking.seats|join(', ') }}</strong></div>
+            </div>
+
+            <div class="ticket-total">
+                <div>
+                    <small>METODE PEMBAYARAN</small>
+                    <span>{{ booking.payment_method or 'Simulasi' }}</span>
+                </div>
+                <div class="ticket-paid">
+                    <small>TOTAL LUNAS</small>
+                    <strong>{{ rupiah(booking.total) }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="ticket-qr">
+            {% if qr_data %}
+                <div class="qr-frame">
+                    <img src="data:image/png;base64,{{ qr_data }}" alt="QR Code tiket {{ booking.code }}">
+                </div>
+            {% else %}
+                <div class="qr-unavailable">QR belum tersedia</div>
+            {% endif %}
+            <strong>PINDAI SAAT MASUK</strong>
+            <small>{{ booking.code }}</small>
+            {% if qr_error %}<small class="qr-error">{{ qr_error }}</small>{% endif %}
+        </div>
+    </div>
+
+    <div class="ticket-actions">
+        <a class="button button-secondary" href="{{ url_for('history') }}">← Riwayat Pemesanan</a>
+        <button class="button button-primary" type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+</section>
+{% endblock %}

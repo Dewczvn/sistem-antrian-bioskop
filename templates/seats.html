@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Pilih Kursi — {{ show.movie.title }} | Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="section container-wide">
+    <a class="back-link" href="{{ url_for('movie_detail', movie_id=show.movie.id) }}">← Kembali ke detail film</a>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">LANGKAH 1 DARI 2 · PILIH KURSI STUDIO</span>
+            <h1>{{ show.movie.title }}</h1>
+            <p>{{ format_tanggal_id(show.starts_at) }} · Pukul {{ show.starts_at.strftime('%H:%M') }} WIB · {{ show.studio }}</p>
+        </div>
+        <span class="rating-pill">{{ show.movie.rating }}</span>
+    </div>
+
+    <form method="post" id="seat-form" class="seat-layout" data-showtime-id="{{ show.id }}" data-quote-url="{{ url_for('api_quote') }}">
+        <div class="seat-main">
+            <div class="cinema-screen">
+                <div class="screen-arc"></div>
+                <span>LAYAR BIOSKOP</span>
+            </div>
+
+            <div class="seat-map">
+                {% for row in rows %}
+                {% set tier = 'sweetbox' if row == 'F' else ('vip' if row == 'E' else 'regular') %}
+                <div class="seat-row seat-tier-{{ tier }}">
+                    <span class="row-label">{{ row }}</span>
+                    <div class="seat-group">
+                        {% for col in cols %}
+                            {% if col == 6 %}<span class="aisle-gap" aria-hidden="true"></span>{% endif %}
+                            {% set seat = row ~ col %}
+                            {% set unit_price = prices['Sweetbox'] if row == 'F' else (prices['VIP'] if row == 'E' else prices['Regular']) %}
+                            <label class="seat-label tier-{{ tier }} {% if seat in taken %}seat-taken{% endif %}" title="{{ seat }} ({{ tier|upper }}) - {{ rupiah(unit_price) }}">
+                                <input type="checkbox" name="seats" value="{{ seat }}" data-price="{{ unit_price }}" {% if seat in taken %}disabled{% endif %}>
+                                <span>{{ col }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <span class="row-label">{{ row }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="seat-legend">
+                <span><i class="legend-regular"></i>Regular (A–D)</span>
+                <span><i class="legend-vip"></i>VIP (E)</span>
+                <span><i class="legend-sweetbox"></i>Sweetbox (F)</span>
+                <span><i class="legend-selected"></i>Dipilih</span>
+                <span><i class="legend-taken"></i>Terisi</span>
+            </div>
+        </div>
+
+        <aside class="seat-summary">
+            <h2>Ringkasan Pesanan</h2>
+            <div class="summary-movie-chip">
+                <strong>{{ show.movie.title }}</strong>
+                <span>{{ format_tanggal_id(show.starts_at, short=True) }} · {{ show.starts_at.strftime('%H:%M') }} · {{ show.studio }}</span>
+            </div>
+
+            <div class="price-list">
+                <strong>Daftar Tarif Kursi</strong>
+                {% for label, price in prices.items() %}
+                <div><span>{{ label }}</span><span>{{ rupiah(price) }}</span></div>
+                {% endfor %}
+            </div>
+
+            <div class="selected-seats-box">
+                <div class="summary-line">
+                    <span>Kursi (<strong id="selected-count">0</strong>/8)</span>
+                    <strong id="selected-list" class="gold-text">-</strong>
+                </div>
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <strong id="live-subtotal">Rp0</strong>
+                </div>
+                <div class="summary-line" id="discount-row" style="display:none;">
+                    <span>Diskon Promo</span>
+                    <strong id="live-discount" class="green-text">-Rp0</strong>
+                </div>
+                <div class="summary-line total-line">
+                    <span>Estimasi Total</span>
+                    <strong id="live-total">Rp0</strong>
+                </div>
+            </div>
+
+            <div class="promo-box">
+                <label class="promo-label" for="promo-input">Kode Promo (Opsional)</label>
+                <div class="promo-input-row">
+                    <input type="text" id="promo-input" name="promo" placeholder="Masukkan kode voucher" autocomplete="off">
+                    <button type="button" id="apply-promo-btn" class="button button-secondary button-sm">Cek</button>
+                </div>
+                <small id="promo-feedback" class="promo-feedback"></small>
+            </div>
+
+            <button class="button button-primary button-full" type="submit">Lanjut ke Pembayaran →</button>
+            <p class="tiny-note">Maksimal 8 kursi per transaksi. Kursi terkunci otomatis setelah tombol ditekan.</p>
+        </aside>
+    </form>
+</section>
+{% endblock %}

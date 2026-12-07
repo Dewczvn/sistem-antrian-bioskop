@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Tiket Saya — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="section container-wide">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">AKUN PELANGGAN</span>
+            <h1>Riwayat Pemesanan &amp; Tiket</h1>
+            <p>Kelola pesanan aktif, selesaikan pembayaran tertunda, atau buka E-Ticket kamu.</p>
+        </div>
+        <a class="button button-primary" href="{{ url_for('index') }}">+ Pesan Tiket Baru</a>
+    </div>
+
+    <div class="history-list">
+        {% for booking in bookings %}
+        {% set show = shows.get(booking.showtime_id) %}
+        <article class="history-card">
+            <div class="history-main">
+                <div class="history-code-row">
+                    <span class="mono-code">{{ booking.code }}</span>
+                    <span class="status-pill status-{{ booking.status|lower }}">
+                        {% if booking.status == 'CONFIRMED' %}LUNAS / AKTIF
+                        {% elif booking.status == 'PENDING' %}MENUNGGU PEMBAYARAN
+                        {% else %}DIBATALKAN{% endif %}
+                    </span>
+                </div>
+                <h3>{% if show %}{{ show.movie.title }}{% else %}Pemesanan Tiket{% endif %}</h3>
+                <p class="muted">
+                    {% if show %}{{ format_tanggal_id(show.starts_at, short=True) }} · {{ show.starts_at.strftime('%H:%M') }} · {{ show.studio }} · {% endif %}
+                    Kursi: <strong>{{ booking.seats|join(', ') if booking.seats else 'Dilepas' }}</strong>
+                </p>
+                {% if booking.status == 'CANCELLED' and booking.refund > 0 %}
+                <p class="refund-note">Dana dikembalikan: {{ rupiah(booking.refund) }}</p>
+                {% endif %}
+            </div>
+
+            <div class="history-right">
+                <strong>{{ rupiah(booking.total) }}</strong>
+                <div class="history-actions">
+                    {% if booking.status == 'CONFIRMED' %}
+                        <a class="button button-sm button-primary" href="{{ url_for('ticket', code=booking.code) }}">Buka E-Ticket</a>
+                    {% elif booking.status == 'PENDING' %}
+                        <a class="button button-sm button-primary" href="{{ url_for('checkout', code=booking.code) }}">Bayar Sekarang</a>
+                    {% endif %}
+                    {% if booking.status in ['PENDING', 'CONFIRMED'] %}
+                        <form method="post" action="{{ url_for('cancel_booking', code=booking.code) }}" onsubmit="return confirm('Batalkan pesanan {{ booking.code }}? Dana akan dikembalikan penuh 100% ({{ rupiah(booking.total) }}) dan kursi akan dilepas.')">
+                            <button class="button button-sm button-danger-outline" type="submit">Batalkan</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state">
+            <h3>Belum ada riwayat pemesanan</h3>
+            <p>Pilih film yang sedang tayang untuk memesan tiket pertamamu.</p>
+            <a class="button button-primary" href="{{ url_for('index') }}">Lihat Film Tayang</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

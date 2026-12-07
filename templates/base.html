@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0d13">
+    <title>{% block title %}Bioskop Boyolali — Pengalaman Sinema Terbaik{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <nav class="navbar container-wide">
+        <a class="logo" href="{{ url_for('index') }}">
+            <span class="logo-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+            </span>
+            <span class="logo-text">BIOSKOP <span>BOYOLALI</span></span>
+        </a>
+        <button class="mobile-menu-button" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Sedang Tayang</a>
+            <a href="{{ url_for('index') }}#jadwal">Jadwal &amp; Harga</a>
+            {% if current_user %}
+                <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}">Tiket Saya</a>
+                {% if current_user.role == 'ADMIN' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-admin {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin Panel</a>
+                {% endif %}
+                <div class="nav-divider"></div>
+                <span class="nav-user">
+                    <span class="user-avatar">{{ current_user.name[0]|upper }}</span>
+                    {{ current_user.name }}
+                </span>
+                <form action="{{ url_for('logout') }}" method="post" class="inline-form">
+                    <button class="nav-logout" type="submit">Keluar</button>
+                </form>
+            {% else %}
+                <div class="nav-divider"></div>
+                <a href="{{ url_for('login') }}" class="nav-login">Masuk</a>
+                <a class="nav-register" href="{{ url_for('register') }}">Daftar Akun</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-wrap container-wide" role="status" aria-live="polite">
+        {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                <span class="flash-dot"></span>
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Tutup pesan" onclick="this.parentElement.remove()">×</button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+    <div class="container-wide footer-inner">
+        <div class="footer-brand">
+            <strong>BIOSKOP BOYOLALI</strong>
+            <span>Jl. Pandanaran No. 118, Boyolali, Jawa Tengah · Pengalaman Sinema Modern</span>
+        </div>
+        <div class="footer-meta">
+            <span>© 2026 Bioskop Boyolali</span>
+            <span>·</span>
+            <span>Sistem Pemesanan Tiket Digital</span>
+        </div>
+    </div>
+</footer>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="section container-wide">
+    <a class="back-link" href="{{ url_for('index') }}">← Kembali ke daftar film</a>
+    <div class="detail-layout">
+        <div class="detail-poster poster-wrap poster-fallback-0">
+            {% if movie.poster %}
+                {% if movie.poster.startswith('http') %}
+                <img src="{{ movie.poster }}" alt="Poster {{ movie.title }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                {% else %}
+                <img src="{{ url_for('static', filename=movie.poster) }}" alt="Poster {{ movie.title }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                {% endif %}
+            {% endif %}
+            <div class="poster-fallback-content" {% if movie.poster %}style="display:none"{% endif %}>
+                <span class="poster-kicker">BIOSKOP BOYOLALI</span>
+                <strong>{{ movie.title }}</strong>
+                <span class="poster-genre">{{ movie.genre }}</span>
+            </div>
+        </div>
+        <div class="detail-copy">
+            <span class="eyebrow">{{ movie.genre|upper }}</span>
+            <h1>{{ movie.title }}</h1>
+            <div class="detail-meta">
+                <span class="badge-pill rating-{{ movie.rating|replace('+', '')|lower }}">Usia {{ movie.rating }}</span>
+                <span class="badge-pill">Durasi {{ movie.duration }} Menit</span>
+                <span class="badge-pill">2D Digital</span>
+            </div>
+            <p class="synopsis">{{ movie.description or 'Sinopsis film belum tersedia.' }}</p>
+
+            <div class="schedule-section">
+                <div class="schedule-header">
+                    <h2>Pilih Jadwal Tayang</h2>
+                    <span class="muted">Harga menyesuaikan kelas kursi (Regular, VIP, Sweetbox) &amp; akhir pekan (+20%)</span>
+                </div>
+                {% if showtimes %}
+                <div class="detail-showtimes">
+                    {% for show in showtimes %}
+                    <div class="showtime-option">
+                        <div class="showtime-date">
+                            <strong>{{ format_tanggal_id(show.starts_at) }}</strong>
+                            <span>{{ show.studio }}{% if show.is_weekend %} · <em class="weekend-tag">Weekend</em>{% endif %}</span>
+                        </div>
+                        <div class="showtime-time-pill">
+                            {{ show.starts_at.strftime('%H:%M') }} WIB
+                        </div>
+                        <div class="showtime-price">
+                            <small>Regular mulai</small>
+                            <strong>{{ rupiah(show.base_price) }}</strong>
+                        </div>
+                        <a class="button button-primary" href="{{ url_for('seats', showtime_id=show.id) }}">Pilih Kursi</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>Belum ada jadwal mendatang untuk film ini.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

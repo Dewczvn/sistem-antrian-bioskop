@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="section container-wide">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">MANAJEMEN OPERASIONAL</span>
+            <h1>Dashboard Administrator</h1>
+            <p>Kelola katalog film, tambahkan jadwal studio, dan pantau pendapatan real-time.</p>
+        </div>
+        <span class="admin-badge">ADMINISTRATOR</span>
+    </div>
+
+    <div class="stats-grid stats-4">
+        <div class="stat-card"><span>Total Katalog Film</span><strong>{{ total_movies }}</strong></div>
+        <div class="stat-card"><span>Total Transaksi</span><strong>{{ total_bookings }}</strong></div>
+        <div class="stat-card"><span>Tiket Terjual</span><strong>{{ confirmed_tickets }}</strong></div>
+        <div class="stat-card"><span>Pendapatan Bersih</span><strong>{{ revenue }}</strong></div>
+    </div>
+
+    <div class="admin-grid">
+        <section class="panel">
+            <h2>Tambah Film Baru</h2>
+            <form method="post" class="form-stack">
+                <input type="hidden" name="action" value="add_movie">
+                <label>Judul Film<input name="title" placeholder="Contoh: Interstellar" required maxlength="120"></label>
+                <div class="form-row">
+                    <label>Durasi (menit)<input name="duration" type="number" min="1" placeholder="120" required></label>
+                    <label>Rating Usia
+                        <select name="rating">
+                            <option value="SU">SU (Semua Umur)</option>
+                            <option value="13+">13+</option>
+                            <option value="17+">17+</option>
+                            <option value="21+">21+</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>Genre<input name="genre" placeholder="Drama · Aksi" value="Drama"></label>
+                    <label>URL Poster (Opsional)<input name="poster" type="url" placeholder="https://..."></label>
+                </div>
+                <label>Sinopsis<textarea name="description" rows="2" placeholder="Ringkasan cerita film..."></textarea></label>
+                <button class="button button-primary" type="submit">Simpan ke Katalog</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Tambah Jadwal Tayang</h2>
+            <form method="post" class="form-stack">
+                <input type="hidden" name="action" value="add_showtime">
+                <label>Pilih Film
+                    <select name="movie_id" required>
+                        {% for movie in movies %}
+                        <option value="{{ movie.id }}">{{ movie.title }} ({{ movie.duration }} mnt)</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Studio
+                    <select name="studio" required>
+                        <option value="Studio 1 · Dolby Atmos">Studio 1 · Dolby Atmos</option>
+                        <option value="Studio 2 · Regular">Studio 2 · Regular</option>
+                        <option value="Studio 2 · Premiere">Studio 2 · Premiere</option>
+                        <option value="Studio 3 · Regular">Studio 3 · Regular</option>
+                    </select>
+                </label>
+                <div class="form-row">
+                    <label>Tanggal &amp; Jam<input type="datetime-local" name="starts_at" required></label>
+                    <label>Harga Dasar Regular (Rp)<input name="base_price" type="number" min="10000" step="5000" value="45000" required></label>
+                </div>
+                <button class="button button-primary" type="submit">Publikasikan Jadwal</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="panel admin-table-panel">
+        <h2>Transaksi Terbaru</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode Booking</th>
+                        <th>Pelanggan</th>
+                        <th>Film</th>
+                        <th>Metode</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in recent %}
+                    <tr>
+                        <td class="mono-code">{{ row.code }}</td>
+                        <td>{{ row.customer }}</td>
+                        <td>{{ row.title }}</td>
+                        <td>{{ row.payment_method or '-' }}</td>
+                        <td><strong>{{ rupiah(row.total) }}</strong></td>
+                        <td><span class="status-pill status-{{ row.status|lower }}">{{ row.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="muted">Belum ada transaksi tercatat.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel admin-table-panel">
+        <h2>Daftar Jadwal Tayang ({{ shows|length }})</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Film</th>
+                        <th>Tanggal &amp; Waktu</th>
+                        <th>Studio</th>
+                        <th>Harga Regular</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for show in shows %}
+                    <tr>
+                        <td><strong>{{ show.movie.title }}</strong></td>
+                        <td>{{ format_tanggal_id(show.starts_at, short=True) }} · {{ show.starts_at.strftime('%H:%M') }}</td>
+                        <td>{{ show.studio }}</td>
+                        <td>{{ rupiah(show.base_price) }}</td>
+                        <td>
+                            <form method="post" onsubmit="return confirm('Hapus jadwal tayang ini?')">
+                                <input type="hidden" name="action" value="delete_showtime">
+                                <input type="hidden" name="showtime_id" value="{{ show.id }}">
+                                <button type="submit" class="link-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="muted">Belum ada jadwal tayang.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

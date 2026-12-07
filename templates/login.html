@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Masuk — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="auth-section container-wide">
+    <div class="auth-card">
+        <span class="eyebrow">PORTAL PELANGGAN &amp; ADMIN</span>
+        <h1>Masuk ke Akun</h1>
+        <p class="muted">Masuk untuk memesan kursi, menerapkan promo, dan mengakses E-Ticket.</p>
+        <form method="post" class="form-stack">
+            {% if request.args.get('next') %}
+            <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+            {% endif %}
+            <label>Alamat Email
+                <input type="email" name="email" placeholder="nama@email.com" autocomplete="email" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+            </label>
+            <button class="button button-primary button-full button-lg" type="submit">Masuk</button>
+        </form>
+        <p class="auth-switch">Belum punya akun? <a href="{{ url_for('register') }}">Daftar sekarang</a></p>
+    </div>
+</section>
+{% endblock %}

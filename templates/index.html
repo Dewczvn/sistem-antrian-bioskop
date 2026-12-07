@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Bioskop Boyolali — Sedang Tayang &amp; Pesan Tiket{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="hero-backdrop"></div>
+    <div class="container-wide hero-content">
+        <div class="hero-copy">
+            <div class="hero-pill">
+                <span class="pulse-dot"></span>
+                <span>TAYANG HARI INI · DOLBY ATMOS &amp; PREMIERE</span>
+            </div>
+            <h1>Nikmati Film Terbaik,<br><span>Tanpa Antre di Loket.</span></h1>
+            <p>Pilih film favoritmu, tentukan posisi kursi terbaik di studio secara real-time, dan dapatkan E-Ticket ber-QR Code instan.</p>
+            <div class="hero-actions">
+                <a class="button button-primary button-lg" href="#jadwal">
+                    <span>Jelajahi Film Tayang</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                {% if not current_user %}
+                <a class="button button-ghost button-lg" href="{{ url_for('register') }}">Buat Akun</a>
+                {% else %}
+                <a class="button button-ghost button-lg" href="{{ url_for('history') }}">Lihat Tiket Saya</a>
+                {% endif %}
+            </div>
+            <div class="hero-metrics">
+                <div><strong>3 Studio</strong><span>Regular, VIP &amp; Sweetbox</span></div>
+                <div><strong>QR E-Ticket</strong><span>Scan langsung masuk pintu</span></div>
+                <div><strong>Layanan Digital</strong><span>Pemesanan &amp; E-Ticket</span></div>
+            </div>
+        </div>
+        <div class="hero-showcase">
+            {% if movies %}
+            <div class="showcase-stack">
+                {% for item in movies[:3] %}
+                <a class="showcase-poster showcase-pos-{{ loop.index0 }}" href="{{ url_for('movie_detail', movie_id=item.movie.id) }}" title="Pilih jadwal {{ item.movie.title }}">
+                    {% if item.movie.poster %}
+                        {% if item.movie.poster.startswith('http') %}
+                        <img src="{{ item.movie.poster }}" alt="Poster {{ item.movie.title }}" data-fallback="{{ item.movie.title }}">
+                        {% else %}
+                        <img src="{{ url_for('static', filename=item.movie.poster) }}" alt="Poster {{ item.movie.title }}" data-fallback="{{ item.movie.title }}">
+                        {% endif %}
+                    {% endif %}
+                    <div class="showcase-overlay">
+                        <span class="badge-rating">{{ item.movie.rating }}</span>
+                        <strong>{{ item.movie.title }}</strong>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section container-wide" id="jadwal">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">SEDANG TAYANG · DESEMBER 2026</span>
+            <h2>Daftar Film Bioskop Boyolali</h2>
+            <p>Klik poster atau tombol pilih jadwal untuk melihat jam tayang dan denah kursi studio.</p>
+        </div>
+        <div class="filter-bar">
+            <input type="search" id="movie-search" class="search-input" placeholder="Cari judul atau genre..." aria-label="Cari film">
+            <span class="section-count">{{ movies|length }} Film</span>
+        </div>
+    </div>
+
+    {% if movies %}
+    <div class="movie-grid" id="movie-grid">
+        {% for item in movies %}
+        <article class="movie-card" data-title="{{ item.movie.title|lower }} {{ item.movie.genre|lower }}">
+            <a class="poster-wrap poster-fallback-{{ loop.index0 % 3 }}" href="{{ url_for('movie_detail', movie_id=item.movie.id) }}">
+                {% if item.movie.poster %}
+                    {% if item.movie.poster.startswith('http') %}
+                    <img src="{{ item.movie.poster }}" alt="Poster {{ item.movie.title }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    {% else %}
+                    <img src="{{ url_for('static', filename=item.movie.poster) }}" alt="Poster {{ item.movie.title }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                {% endif %}
+                <div class="poster-fallback-content" {% if item.movie.poster %}style="display:none"{% endif %}>
+                    <span class="poster-kicker">BIOSKOP BOYOLALI</span>
+                    <strong>{{ item.movie.title }}</strong>
+                    <span class="poster-genre">{{ item.movie.genre }}</span>
+                </div>
+                <span class="poster-badge-top rating-{{ item.movie.rating|replace('+', '')|lower }}">{{ item.movie.rating }}</span>
+                <div class="poster-hover-cta">
+                    <span>Pesan Tiket</span>
+                </div>
+            </a>
+            <div class="movie-card-body">
+                <div class="movie-meta-line">
+                    <span class="genre-text">{{ item.movie.genre }}</span>
+                    <span class="duration-text">{{ item.movie.duration }} mnt</span>
+                </div>
+                <h3 class="movie-title">
+                    <a href="{{ url_for('movie_detail', movie_id=item.movie.id) }}">{{ item.movie.title }}</a>
+                </h3>
+                <div class="showtime-box">
+                    <div>
+                        <small>Jadwal terdekat</small>
+                        <span>{{ format_tanggal_id(item.first_show.starts_at, short=True) }} · {{ item.first_show.starts_at.strftime('%H:%M') }}</span>
+                    </div>
+                    <div class="price-tag">
+                        <small>Mulai</small>
+                        <strong>{{ item.price }}</strong>
+                    </div>
+                </div>
+                <div class="movie-card-bottom">
+                    <span class="available">● {{ item.showtime_count }} sesi tersedia</span>
+                    <a class="button button-sm button-primary" href="{{ url_for('movie_detail', movie_id=item.movie.id) }}">Beli Tiket</a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>Belum ada jadwal tayang tersedia</h3>
+        <p>Silakan kembali beberapa saat lagi untuk pembaruan jadwal film terbaru.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

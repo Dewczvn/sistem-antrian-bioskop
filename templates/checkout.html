@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Pembayaran — {{ booking.code }} | Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="auth-section container-wide">
+    <div class="checkout-card">
+        <span class="eyebrow">LANGKAH 2 DARI 2 · PEMBAYARAN</span>
+        <h1>Selesaikan Pembayaran</h1>
+        <p class="muted">Periksa detail pemesanan tiket kamu sebelum melakukan konfirmasi pembayaran.</p>
+
+        <div class="checkout-summary">
+            <div><span>Kode Booking</span><strong class="mono-code">{{ booking.code }}</strong></div>
+            <div><span>Judul Film</span><strong>{{ show.movie.title }}</strong></div>
+            <div><span>Jadwal Tayang</span><strong>{{ format_tanggal_id(show.starts_at, short=True) }} · {{ show.starts_at.strftime('%H:%M') }} WIB</strong></div>
+            <div><span>Studio</span><strong>{{ show.studio }}</strong></div>
+            <div><span>Nomor Kursi</span><strong class="gold-text">{{ booking.seats|join(', ') }}</strong></div>
+            <div><span>Subtotal ({{ booking.seats|length }} tiket)</span><strong>{{ rupiah(booking.subtotal) }}</strong></div>
+            {% if booking.discount %}
+            <div><span>Diskon ({{ booking.promo }})</span><strong class="discount">-{{ rupiah(booking.discount) }}</strong></div>
+            {% endif %}
+            <div class="checkout-total">
+                <span>Total Tagihan</span>
+                <strong>{{ rupiah(booking.total) }}</strong>
+            </div>
+        </div>
+
+        <form method="post" class="form-stack">
+            <div class="payment-methods">
+                <span class="field-title">Pilih Metode Pembayaran</span>
+                <label class="pay-option">
+                    <input type="radio" name="payment_method" value="ewallet" checked>
+                    <div>
+                        <strong>QRIS / E-Wallet</strong>
+                        <small>GoPay, OVO, DANA, ShopeePay (Instan)</small>
+                    </div>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="payment_method" value="va">
+                    <div>
+                        <strong>Virtual Account</strong>
+                        <small>BCA, Mandiri, BNI, BRI Virtual Account</small>
+                    </div>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" name="payment_method" value="bank">
+                    <div>
+                        <strong>Transfer Bank</strong>
+                        <small>Verifikasi otomatis antar bank</small>
+                    </div>
+                </label>
+            </div>
+            <button class="button button-primary button-full button-lg" type="submit">Konfirmasi &amp; Bayar {{ rupiah(booking.total) }}</button>
+        </form>
+        <p class="tiny-note">Mode simulasi transaksi aktif — E-Ticket terbit otomatis setelah konfirmasi.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Daftar Akun — Bioskop Boyolali{% endblock %}
+{% block content %}
+<section class="auth-section container-wide">
+    <div class="auth-card">
+        <span class="eyebrow">REGISTRASI PELANGGAN</span>
+        <h1>Buat Akun Baru</h1>
+        <p class="muted">Daftar gratis untuk memesan tiket bioskop secara online.</p>
+        <form method="post" class="form-stack">
+            <label>Nama Lengkap
+                <input type="text" name="name" placeholder="Contoh: Adhitya Putra" autocomplete="name" required maxlength="80">
+            </label>
+            <label>Alamat Email
+                <input type="email" name="email" placeholder="nama@email.com" autocomplete="email" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" placeholder="Minimal 8 karakter" autocomplete="new-password" minlength="8" required>
+            </label>
+            <button class="button button-primary button-full button-lg" type="submit">Daftar Sekarang</button>
+        </form>
+        <p class="auth-switch">Sudah memiliki akun? <a href="{{ url_for('login') }}">Masuk di sini</a></p>
+    </div>
+</section>
+{% endblock %}
